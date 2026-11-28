@@ -37,16 +37,9 @@ if [ -d "$DIR/assets/GamepadBattery.icon" ]; then
             --target-device mac \
             --output-partial-info-plist "$PARTIAL_PLIST" \
             --output-format human-readable-text
-        python3 - "$PARTIAL_PLIST" "$CONTENTS_DIR/Info.plist" <<'PY'
-import plistlib, sys
-with open(sys.argv[1], "rb") as f:
-    additions = plistlib.load(f)
-with open(sys.argv[2], "rb") as f:
-    info = plistlib.load(f)
-info.update(additions)
-with open(sys.argv[2], "wb") as f:
-    plistlib.dump(info, f)
-PY
+        /usr/libexec/PlistBuddy -c "Delete :CFBundleIconFile" "$CONTENTS_DIR/Info.plist" 2>/dev/null || true
+        /usr/libexec/PlistBuddy -c "Delete :CFBundleIconName" "$CONTENTS_DIR/Info.plist" 2>/dev/null || true
+        /usr/libexec/PlistBuddy -c "Merge \"$PARTIAL_PLIST\"" "$CONTENTS_DIR/Info.plist"
         rm -f "$PARTIAL_PLIST"
     elif [ "${CI:-}" = "true" ]; then
         echo "Error: Xcode with actool is required to build the dynamic app icon." >&2
