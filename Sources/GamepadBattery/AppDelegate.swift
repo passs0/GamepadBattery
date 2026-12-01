@@ -163,13 +163,9 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
         let buttonScreenRect = buttonWindow.convertToScreen(buttonRectInWindow)
         let screenFrame = buttonWindow.screen?.visibleFrame ?? NSScreen.main?.visibleFrame ?? .zero
 
-        // Apple Menu Bar Popout alignment: trailing-aligned with the status item's right edge,
-        // falling back to leading-aligned if it would overflow the left edge of the screen.
-        var targetX = buttonScreenRect.maxX - size.width
-        if targetX < screenFrame.minX + 8 {
-            targetX = buttonScreenRect.minX
-        }
-        targetX = max(screenFrame.minX + 8, min(targetX, screenFrame.maxX - size.width - 8))
+        // Leading-aligned with the status item's left edge (standard macOS LTR menu bar behavior),
+        // clamped cleanly inside the visible screen bounds.
+        let targetX = max(screenFrame.minX + 8, min(buttonScreenRect.minX, screenFrame.maxX - size.width - 8))
         let targetY = buttonScreenRect.minY - size.height - 6
 
         menuPanel.setFrame(NSRect(x: targetX, y: targetY, width: size.width, height: size.height), display: true)
