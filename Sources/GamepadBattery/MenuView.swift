@@ -59,27 +59,49 @@ public struct MenuView: View {
                     isOn: $manager.showPercentageInMenuBar
                 )
 
-                HStack(spacing: 10) {
-                    ControlCenterBadge(icon: "battery.25")
+                VStack(alignment: .leading, spacing: 6) {
+                    HStack(spacing: 10) {
+                        ControlCenterBadge(icon: "battery.25")
 
-                    Text("Low Battery Alert")
-                        .font(.system(size: 13))
-                        .foregroundStyle(.primary)
+                        Text("Low Battery Alert")
+                            .font(.system(size: 13))
+                            .foregroundStyle(.primary)
 
-                    Spacer()
+                        Spacer()
 
-                    Picker("", selection: $manager.lowBatteryThreshold) {
-                        ForEach([10, 15, 20, 25, 30], id: \.self) { pct in
-                            Text("\(pct)%").tag(pct)
-                        }
+                        Text("\(manager.lowBatteryThreshold)%")
+                            .font(.system(size: 11.5, weight: .semibold, design: .rounded).monospacedDigit())
+                            .foregroundStyle(.primary)
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 2.5)
+                            .background(Color.primary.opacity(0.10))
+                            .clipShape(Capsule())
                     }
-                    .pickerStyle(.menu)
-                    .labelsHidden()
-                    .controlSize(.small)
-                    .fixedSize()
+
+                    HStack(spacing: 8) {
+                        Text("5%")
+                            .font(.system(size: 10, weight: .medium, design: .rounded))
+                            .foregroundStyle(.secondary.opacity(0.7))
+
+                        Slider(
+                            value: Binding(
+                                get: { Double(manager.lowBatteryThreshold) },
+                                set: { manager.lowBatteryThreshold = Int($0) }
+                            ),
+                            in: 5...35,
+                            step: 5
+                        )
+                        .controlSize(.small)
+
+                        Text("35%")
+                            .font(.system(size: 10, weight: .medium, design: .rounded))
+                            .foregroundStyle(.secondary.opacity(0.7))
+                    }
+                    .padding(.leading, 38)
+                    .padding(.trailing, 2)
                 }
                 .padding(.horizontal, 8)
-                .padding(.vertical, 4)
+                .padding(.vertical, 5)
 
                 ControlCenterToggleRow(
                     icon: "arrow.up.right",

@@ -163,8 +163,12 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
         let buttonScreenRect = buttonWindow.convertToScreen(buttonRectInWindow)
         let screenFrame = buttonWindow.screen?.visibleFrame ?? NSScreen.main?.visibleFrame ?? .zero
 
-        // Center below status item, clamped cleanly inside screen bounds (Control Center popout style)
-        var targetX = buttonScreenRect.midX - size.width / 2.0
+        // Apple Menu Bar Popout alignment: trailing-aligned with the status item's right edge,
+        // falling back to leading-aligned if it would overflow the left edge of the screen.
+        var targetX = buttonScreenRect.maxX - size.width
+        if targetX < screenFrame.minX + 8 {
+            targetX = buttonScreenRect.minX
+        }
         targetX = max(screenFrame.minX + 8, min(targetX, screenFrame.maxX - size.width - 8))
         let targetY = buttonScreenRect.minY - size.height - 6
 
