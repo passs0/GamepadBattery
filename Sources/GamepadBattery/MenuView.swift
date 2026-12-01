@@ -16,48 +16,55 @@ public struct MenuView: View {
 
     public var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            headerView
+            // Title Header (Apple Control Center popout style)
+            Text("Game Controllers")
+                .font(.system(size: 13.5, weight: .semibold))
+                .foregroundStyle(.primary)
                 .padding(.horizontal, 16)
-                .padding(.top, 12)
-                .padding(.bottom, 8)
+                .padding(.top, 14)
+                .padding(.bottom, 10)
 
-            Divider()
-                .opacity(0.4)
+            InsetDivider()
 
+            // Connected Controllers or Empty Status
             ScrollView(showsIndicators: activeControllers.count > 3) {
-                VStack(spacing: 4) {
+                VStack(alignment: .leading, spacing: 4) {
                     if activeControllers.isEmpty {
                         emptyStateView
-                            .padding(.vertical, 14)
                     } else {
                         ForEach(activeControllers) { controller in
-                            controllerCard(controller)
+                            controllerRow(controller)
                         }
-                        .padding(.vertical, 6)
                     }
                 }
+                .padding(.vertical, 8)
             }
-            .frame(maxHeight: 210)
-            .padding(.horizontal, 10)
+            .frame(maxHeight: 200)
+            .padding(.horizontal, 8)
 
-            Divider()
-                .opacity(0.4)
+            InsetDivider()
 
+            // Preferences Section (Matches Apple "Energy Mode" section header + circular badges)
             VStack(alignment: .leading, spacing: 2) {
-                MenuToggleRow(
+                Text("Preferences")
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(.secondary)
+                    .padding(.horizontal, 10)
+                    .padding(.top, 6)
+                    .padding(.bottom, 4)
+
+                ControlCenterToggleRow(
                     icon: "percent",
-                    iconColor: .secondary,
                     title: "Show Battery Percentage",
                     isOn: $manager.showPercentageInMenuBar
                 )
 
                 HStack(spacing: 10) {
-                    Image(systemName: "battery.25")
-                        .foregroundColor(.secondary)
-                        .frame(width: 20)
+                    ControlCenterBadge(icon: "battery.25")
 
                     Text("Low Battery Alert")
-                        .font(.body)
+                        .font(.system(size: 13))
+                        .foregroundStyle(.primary)
 
                     Spacer()
 
@@ -68,14 +75,14 @@ public struct MenuView: View {
                     }
                     .pickerStyle(.menu)
                     .labelsHidden()
+                    .controlSize(.small)
                     .fixedSize()
                 }
-                .padding(.horizontal, 10)
+                .padding(.horizontal, 8)
                 .padding(.vertical, 4)
 
-                MenuToggleRow(
-                    icon: "arrow.up.right.square",
-                    iconColor: .secondary,
+                ControlCenterToggleRow(
+                    icon: "arrow.up.right",
                     title: "Open at Login",
                     isOn: Binding(
                         get: { launchAtLogin },
@@ -86,65 +93,50 @@ public struct MenuView: View {
                     )
                 )
             }
-            .padding(.horizontal, 6)
-            .padding(.vertical, 6)
+            .padding(.horizontal, 8)
+            .padding(.bottom, 6)
 
-            Divider()
-                .opacity(0.4)
+            InsetDivider()
 
+            // Footer Actions (Matches Apple "Battery Settings..." bottom row)
             VStack(alignment: .leading, spacing: 2) {
-                MenuActionRow(
-                    icon: "gearshape",
-                    iconColor: .secondary,
-                    title: "Game Controller Settings…"
-                ) {
+                ControlCenterActionRow(title: "Game Controller Settings…") {
                     openGameControllerSettings()
                 }
 
-                MenuActionRow(
-                    icon: "power",
-                    iconColor: .secondary,
-                    title: "Quit Gamepad Battery"
-                ) {
+                ControlCenterActionRow(title: "Quit Gamepad Battery") {
                     NSApplication.shared.terminate(nil)
+                } accessory: {
+                    Text("⌘Q")
+                        .font(.system(size: 11.5, weight: .medium, design: .rounded))
+                        .foregroundStyle(.secondary.opacity(0.75))
                 }
             }
-            .padding(.horizontal, 6)
+            .padding(.horizontal, 8)
             .padding(.vertical, 6)
         }
         .frame(width: 300)
+        .modifier(MenuGlassModifier())
         .onAppear {
             manager.refreshControllers()
             launchAtLogin = (SMAppService.mainApp.status == .enabled)
         }
     }
 
-    // MARK: - Header
-    private var headerView: some View {
-        HStack {
-            Text("Game Controllers")
-                .font(.headline)
-                .foregroundColor(.primary)
-            Spacer()
-        }
-    }
-
     // MARK: - Controller Row
-    private func controllerCard(_ controller: ControllerDevice) -> some View {
+    private func controllerRow(_ controller: ControllerDevice) -> some View {
         HStack(spacing: 10) {
-            Image(systemName: controller.brand.iconName)
-                .font(.title3)
-                .foregroundStyle(.secondary)
-                .frame(width: 24)
+            ControlCenterBadge(icon: controller.brand.iconName)
 
-            VStack(alignment: .leading, spacing: 3) {
+            VStack(alignment: .leading, spacing: 2) {
                 Text(controller.name)
-                    .font(.body)
-                    .foregroundColor(.primary)
+                    .font(.system(size: 13, weight: .medium))
+                    .foregroundStyle(.primary)
                     .lineLimit(1)
 
-                HStack(spacing: 5) {
+                HStack(spacing: 4) {
                     Image(systemName: controller.batterySymbolName)
+                        .font(.system(size: 11))
                         .symbolRenderingMode(.hierarchical)
                         .foregroundStyle(
                             controller.isLowBattery ? .red :
@@ -152,8 +144,8 @@ public struct MenuView: View {
                         )
 
                     Text(controller.isCharging ? "Charging" : "Connected")
-                        .font(.caption)
-                        .foregroundColor(.secondary)
+                        .font(.system(size: 11.5))
+                        .foregroundStyle(.secondary)
                 }
             }
 
@@ -161,33 +153,30 @@ public struct MenuView: View {
 
             if let percent = controller.batteryPercent {
                 Text("\(percent)%")
-                    .font(.callout.monospacedDigit())
-                    .foregroundStyle(controller.isLowBattery ? .red : .primary)
+                    .font(.system(size: 13, weight: .medium).monospacedDigit())
+                    .foregroundStyle(controller.isLowBattery ? .red : .secondary)
             }
         }
         .padding(.horizontal, 8)
-        .padding(.vertical, 7)
+        .padding(.vertical, 5)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
 
-    // MARK: - Empty State
+    // MARK: - Empty State (Understated Apple status text)
     private var emptyStateView: some View {
-        VStack(spacing: 6) {
-            Image(systemName: "gamecontroller")
-                .font(.system(size: 28, weight: .light))
-                .foregroundColor(.secondary.opacity(0.5))
-
+        VStack(alignment: .leading, spacing: 2) {
             Text("No Controllers Connected")
-                .font(.body)
-                .foregroundColor(.primary.opacity(0.85))
+                .font(.system(size: 13))
+                .foregroundStyle(.secondary)
 
-            Text("Connect a Bluetooth controller or plug in via USB")
-                .font(.callout)
-                .foregroundColor(.secondary)
+            Text("Connect via Bluetooth or USB")
+                .font(.system(size: 12))
+                .foregroundStyle(.secondary.opacity(0.75))
         }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, 8)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 8)
+        .padding(.vertical, 4)
     }
 
     private func openGameControllerSettings() {
@@ -209,11 +198,34 @@ public struct MenuView: View {
     }
 }
 
-// MARK: - Apple Style Menu Components
+// MARK: - Apple Control Center Popout Components
 
-struct MenuActionRow<Accessory: View>: View {
+private struct InsetDivider: View {
+    var body: some View {
+        Rectangle()
+            .fill(Color.primary.opacity(0.12))
+            .frame(height: 0.5)
+            .padding(.horizontal, 14)
+    }
+}
+
+private struct ControlCenterBadge: View {
     let icon: String
-    let iconColor: Color
+
+    var body: some View {
+        ZStack {
+            Circle()
+                .fill(Color.primary.opacity(0.12))
+                .frame(width: 28, height: 28)
+
+            Image(systemName: icon)
+                .font(.system(size: 12.5, weight: .medium))
+                .foregroundStyle(.primary)
+        }
+    }
+}
+
+private struct ControlCenterActionRow<Accessory: View>: View {
     let title: String
     let action: () -> Void
     let accessory: () -> Accessory
@@ -221,14 +233,10 @@ struct MenuActionRow<Accessory: View>: View {
     @State private var isHovered = false
 
     init(
-        icon: String,
-        iconColor: Color = .secondary,
         title: String,
         action: @escaping () -> Void,
         @ViewBuilder accessory: @escaping () -> Accessory = { EmptyView() }
     ) {
-        self.icon = icon
-        self.iconColor = iconColor
         self.title = title
         self.action = action
         self.accessory = accessory
@@ -236,25 +244,20 @@ struct MenuActionRow<Accessory: View>: View {
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: 10) {
-                Image(systemName: icon)
-                    .font(.system(size: 13, weight: .medium))
-                    .foregroundColor(iconColor)
-                    .frame(width: 20)
-
+            HStack {
                 Text(title)
-                    .font(.body)
-                    .foregroundColor(.primary)
+                    .font(.system(size: 13))
+                    .foregroundStyle(.primary)
 
                 Spacer()
 
                 accessory()
             }
-            .padding(.horizontal, 10)
-            .padding(.vertical, 5)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 6)
             .background(
-                RoundedRectangle(cornerRadius: 6, style: .continuous)
-                    .fill(isHovered ? Color.primary.opacity(0.08) : Color.clear)
+                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    .fill(isHovered ? Color.primary.opacity(0.09) : Color.clear)
             )
             .contentShape(Rectangle())
         }
@@ -265,9 +268,8 @@ struct MenuActionRow<Accessory: View>: View {
     }
 }
 
-struct MenuToggleRow: View {
+private struct ControlCenterToggleRow: View {
     let icon: String
-    let iconColor: Color
     let title: String
     @Binding var isOn: Bool
 
@@ -275,14 +277,11 @@ struct MenuToggleRow: View {
 
     var body: some View {
         HStack(spacing: 10) {
-            Image(systemName: icon)
-                .font(.system(size: 13, weight: .medium))
-                .foregroundColor(iconColor)
-                .frame(width: 20)
+            ControlCenterBadge(icon: icon)
 
             Text(title)
-                .font(.body)
-                .foregroundColor(.primary)
+                .font(.system(size: 13))
+                .foregroundStyle(.primary)
 
             Spacer()
 
@@ -292,15 +291,34 @@ struct MenuToggleRow: View {
                 .controlSize(.mini)
                 .accessibilityLabel(title)
         }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 3.5)
+        .padding(.horizontal, 8)
+        .padding(.vertical, 4)
         .background(
-            RoundedRectangle(cornerRadius: 6, style: .continuous)
-                .fill(isHovered ? Color.primary.opacity(0.08) : Color.clear)
+            RoundedRectangle(cornerRadius: 8, style: .continuous)
+                .fill(isHovered ? Color.primary.opacity(0.09) : Color.clear)
         )
         .contentShape(Rectangle())
         .onHover { hovering in
             isHovered = hovering
+        }
+    }
+}
+
+private struct MenuGlassModifier: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(macOS 26.0, *) {
+            content
+                .glassEffect(.regular, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        } else {
+            content
+                .background(
+                    ZStack {
+                        VisualEffectBlur(material: .menu, blendingMode: .behindWindow, cornerRadius: 22)
+                        RoundedRectangle(cornerRadius: 22, style: .continuous)
+                            .strokeBorder(Color.white.opacity(0.18), lineWidth: 0.5)
+                    }
+                )
+                .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
         }
     }
 }

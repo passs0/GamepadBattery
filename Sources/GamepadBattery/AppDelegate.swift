@@ -2,20 +2,27 @@ import AppKit
 import SwiftUI
 import Combine
 
+private final class MenuPanel: NSPanel {
+    override var canBecomeKey: Bool { true }
+}
+
 @MainActor
-public final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
+public final class AppDelegate: NSObject, NSApplicationDelegate {
     private var statusItem: NSStatusItem!
-    private var popover: NSPopover!
-    private var eventMonitor: Any?
+    private var menuPanel: MenuPanel!
+    private var hostingController: NSHostingController<MenuView>!
+    private var globalEventMonitor: Any?
+    private var localEventMonitor: Any?
     private var wakeObserver: NSObjectProtocol?
     private var cancellables = Set<AnyCancellable>()
     private var normalImage: NSImage?
     private var activeImage: NSImage?
+    private var isMenuOpen = false
 
     public func applicationDidFinishLaunching(_ notification: Notification) {
         setupMainMenu()
         setupStatusItem()
-        setupPopover()
+        setupMenuPanel()
         setupBindings()
     }
 
@@ -38,11 +45,17 @@ public final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelega
 
         let windowMenuItem = NSMenuItem()
         let windowMenu = NSMenu(title: "Window")
-        windowMenu.addItem(withTitle: "Close", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
+        windowMenu.addItem(withTitle: "Close", action: #selector(handleCloseShortcut(_:)), keyEquivalent: "w")
         windowMenuItem.submenu = windowMenu
         mainMenu.addItem(windowMenuItem)
 
         NSApp.mainMenu = mainMenu
+    }
+
+    @objc private func handleCloseShortcut(_ sender: AnyObject?) {
+        if isMenuOpen {
+            closeMenuPanel()
+        }
     }
 
     private func setupStatusItem() {
@@ -56,20 +69,31 @@ public final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelega
             button.alternateImage = activeImage
             button.imagePosition = .imageLeft
             button.target = self
-            button.action = #selector(togglePopover(_:))
+            button.action = #selector(toggleMenuPanel(_:))
             button.toolTip = ControllerManager.shared.statusItemTooltip
         }
     }
 
-    private func setupPopover() {
-        popover = NSPopover()
-        popover.behavior = .transient
-        popover.animates = true
-        popover.delegate = self
+    private func setupMenuPanel() {
+        hostingController = NSHostingController(rootView: MenuView())
+        let size = hostingController.view.fittingSize
 
-        let host = NSHostingController(rootView: MenuView())
-        popover.contentViewController = host
-        popover.contentSize = host.view.fittingSize
+        let panel = MenuPanel(
+            contentRect: NSRect(origin: .zero, size: size),
+            styleMask: [.borderless, .nonactivatingPanel],
+            backing: .buffered,
+            defer: false
+        )
+        panel.isFloatingPanel = true
+        panel.level = .statusBar
+        panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .transient]
+        panel.backgroundColor = .clear
+        panel.isOpaque = false
+        panel.hasShadow = true
+        panel.hidesOnDeactivate = false
+        panel.contentViewController = hostingController
+
+        self.menuPanel = panel
     }
 
     private func setupBindings() {
@@ -77,6 +101,9 @@ public final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelega
             .receive(on: DispatchQueue.main)
             .sink { [weak self] _ in
                 self?.updateStatusItem()
+                if self?.isMenuOpen == true {
+                    self?.resizeAndPositionPanel()
+                }
             }
             .store(in: &cancellables)
 
@@ -87,7 +114,6 @@ public final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelega
             }
             .store(in: &cancellables)
 
-        // Refresh on system wake
         wakeObserver = NSWorkspace.shared.notificationCenter.addObserver(
             forName: NSWorkspace.didWakeNotification,
             object: nil,
@@ -109,7 +135,7 @@ public final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelega
         guard let button = statusItem.button else { return }
 
         button.toolTip = ControllerManager.shared.statusItemTooltip
-        updateStatusItemImage(isActive: popover?.isShown ?? false)
+        updateStatusItemImage(isActive: isMenuOpen)
 
         if let text = ControllerManager.shared.statusItemText {
             button.title = " \(text)"
@@ -118,61 +144,122 @@ public final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelega
         }
     }
 
-    @objc private func togglePopover(_ sender: AnyObject?) {
-        if popover.isShown {
-            closePopover()
+    @objc private func toggleMenuPanel(_ sender: AnyObject?) {
+        if isMenuOpen {
+            closeMenuPanel()
         } else {
-            showPopover()
+            showMenuPanel()
         }
     }
 
-    private func showPopover() {
+    private func resizeAndPositionPanel() {
+        guard let button = statusItem.button,
+              let buttonWindow = button.window else { return }
+
+        hostingController.view.layoutSubtreeIfNeeded()
+        let size = hostingController.view.fittingSize
+
+        let buttonRectInWindow = button.convert(button.bounds, to: nil)
+        let buttonScreenRect = buttonWindow.convertToScreen(buttonRectInWindow)
+        let screenFrame = buttonWindow.screen?.visibleFrame ?? NSScreen.main?.visibleFrame ?? .zero
+
+        // Center below status item, clamped cleanly inside screen bounds (Control Center popout style)
+        var targetX = buttonScreenRect.midX - size.width / 2.0
+        targetX = max(screenFrame.minX + 8, min(targetX, screenFrame.maxX - size.width - 8))
+        let targetY = buttonScreenRect.minY - size.height - 6
+
+        menuPanel.setFrame(NSRect(x: targetX, y: targetY, width: size.width, height: size.height), display: true)
+        menuPanel.invalidateShadow()
+    }
+
+    private func showMenuPanel() {
         guard let button = statusItem.button else { return }
         ControllerManager.shared.refreshControllers()
 
-        if let host = popover.contentViewController as? NSHostingController<MenuView> {
-            popover.contentSize = host.view.fittingSize
+        isMenuOpen = true
+        updateStatusItemImage(isActive: true)
+        button.highlight(true)
+
+        resizeAndPositionPanel()
+        menuPanel.alphaValue = 0.0
+        menuPanel.makeKeyAndOrderFront(nil)
+
+        NSAnimationContext.runAnimationGroup { context in
+            context.duration = 0.14
+            context.timingFunction = CAMediaTimingFunction(name: .easeOut)
+            menuPanel.animator().alphaValue = 1.0
         }
 
-        updateStatusItemImage(isActive: true)
-        popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
-        button.highlight(true)
-        popover.contentViewController?.view.window?.makeKey()
+        startEventMonitors()
     }
 
-    private func closePopover() {
-        popover.performClose(nil)
+    private func closeMenuPanel() {
+        guard isMenuOpen else { return }
+        isMenuOpen = false
+        stopEventMonitors()
+
         updateStatusItemImage(isActive: false)
         statusItem.button?.highlight(false)
+
+        NSAnimationContext.runAnimationGroup({ context in
+            context.duration = 0.10
+            context.timingFunction = CAMediaTimingFunction(name: .easeIn)
+            menuPanel.animator().alphaValue = 0.0
+        }, completionHandler: { [weak self] in
+            Task { @MainActor in
+                if self?.isMenuOpen == false {
+                    self?.menuPanel.orderOut(nil)
+                }
+            }
+        })
     }
 
-    // MARK: - NSPopoverDelegate (Apple native status item highlight)
-
-    public func popoverWillShow(_ notification: Notification) {
-        updateStatusItemImage(isActive: true)
-        statusItem.button?.highlight(true)
-        if eventMonitor == nil {
-            eventMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] _ in
+    private func startEventMonitors() {
+        if globalEventMonitor == nil {
+            globalEventMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] _ in
                 Task { @MainActor in
-                    if let self = self, self.popover.isShown {
-                        self.closePopover()
+                    guard let self = self, self.isMenuOpen else { return }
+                    let mouseLocation = NSEvent.mouseLocation
+                    // Ignore clicks inside the panel or on the status item button (handled by toggleMenuPanel)
+                    if self.menuPanel.frame.contains(mouseLocation) { return }
+                    if let button = self.statusItem.button, let btnWin = button.window {
+                        let btnRect = btnWin.convertToScreen(button.convert(button.bounds, to: nil))
+                        if btnRect.contains(mouseLocation) { return }
                     }
+                    self.closeMenuPanel()
                 }
+            }
+        }
+
+        if localEventMonitor == nil {
+            localEventMonitor = NSEvent.addLocalMonitorForEvents(matching: [.keyDown]) { [weak self] event in
+                if event.keyCode == 53 { // Escape
+                    Task { @MainActor in
+                        self?.closeMenuPanel()
+                    }
+                    return nil
+                }
+                return event
             }
         }
     }
 
-    public func popoverDidClose(_ notification: Notification) {
-        updateStatusItemImage(isActive: false)
-        statusItem.button?.highlight(false)
-        if let monitor = eventMonitor {
+    private func stopEventMonitors() {
+        if let monitor = globalEventMonitor {
             NSEvent.removeMonitor(monitor)
-            eventMonitor = nil
+            globalEventMonitor = nil
+        }
+        if let monitor = localEventMonitor {
+            NSEvent.removeMonitor(monitor)
+            localEventMonitor = nil
         }
     }
 
     deinit {
-        if let monitor = eventMonitor {
+        if let monitor = globalEventMonitor {
+            NSEvent.removeMonitor(monitor)
+        }
+        if let monitor = localEventMonitor {
             NSEvent.removeMonitor(monitor)
         }
         if let wakeObserver {
