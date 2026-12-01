@@ -178,7 +178,11 @@ public struct MenuView: View {
     }
 
     private func openGameControllerSettings() {
-        if let url = URL(string: "x-apple.systempreferences:com.apple.Game-Controllers-Settings.extension") {
+        let extensionID =
+            Bundle(path: "/System/Library/ExtensionKit/Extensions/GameControllerMacSettings.appex")?.bundleIdentifier
+            ?? "com.apple.Game-Controllers-Settings.extension"
+
+        if let url = URL(string: "x-apple.systempreferences:\(extensionID)") {
             NSWorkspace.shared.open(url)
         }
     }
