@@ -14,6 +14,8 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
     private var globalEventMonitor: Any?
     private var localEventMonitor: Any?
     private var wakeObserver: NSObjectProtocol?
+    private var appActivateObserver: NSObjectProtocol?
+    private var resignKeyObserver: NSObjectProtocol?
     private var cancellables = Set<AnyCancellable>()
     private var normalImage: NSImage?
     private var activeImage: NSImage?
@@ -136,6 +138,30 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
                 ControllerManager.shared.startDiscovery()
             }
         }
+
+        appActivateObserver = NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.didActivateApplicationNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor in
+                if self?.isMenuOpen == true {
+                    self?.closeMenuPanel()
+                }
+            }
+        }
+
+        resignKeyObserver = NotificationCenter.default.addObserver(
+            forName: NSWindow.didResignKeyNotification,
+            object: menuPanel,
+            queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor in
+                if self?.isMenuOpen == true {
+                    self?.closeMenuPanel()
+                }
+            }
+        }
     }
 
     private func updateStatusItemImage(isActive: Bool) {
@@ -234,8 +260,9 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
                 Task { @MainActor in
                     guard let self = self, self.isMenuOpen else { return }
                     let mouseLocation = NSEvent.mouseLocation
-                    // Ignore clicks inside the panel or on the status item button (handled by toggleMenuPanel)
-                    if self.menuPanel.frame.contains(mouseLocation) { return }
+                    // Ignore clicks inside the visible glass area (exclude 20pt shadow padding) or on the status item button
+                    let visiblePanelFrame = self.menuPanel.frame.insetBy(dx: 20, dy: 20)
+                    if visiblePanelFrame.contains(mouseLocation) { return }
                     if let button = self.statusItem.button, let btnWin = button.window {
                         let btnRect = btnWin.convertToScreen(button.convert(button.bounds, to: nil))
                         if btnRect.contains(mouseLocation) { return }
@@ -278,6 +305,12 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         if let wakeObserver {
             NSWorkspace.shared.notificationCenter.removeObserver(wakeObserver)
+        }
+        if let appActivateObserver {
+            NSWorkspace.shared.notificationCenter.removeObserver(appActivateObserver)
+        }
+        if let resignKeyObserver {
+            NotificationCenter.default.removeObserver(resignKeyObserver)
         }
     }
 }
