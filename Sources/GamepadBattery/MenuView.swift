@@ -94,24 +94,32 @@ public struct MenuView: View {
 
             InsetDivider()
 
-            // Footer Actions (Matches Apple "Battery Settings..." style)
-            VStack(alignment: .leading, spacing: 1) {
+            // Footer Actions (Unified Control Center rhythm)
+            VStack(alignment: .leading, spacing: 2) {
                 CompactActionRow(title: "Game Controller Settings…") {
                     openGameControllerSettings()
                 }
+
+                CompactActionRow(title: "Check for Updates…") {
+                    UpdateChecker.check(repo: "passs0/GamepadBattery", appName: "Gamepad Battery")
+                }
+
+                InsetDivider()
+                    .padding(.vertical, 3)
 
                 CompactActionRow(title: "Quit Gamepad Battery") {
                     NSApplication.shared.terminate(nil)
                 } accessory: {
                     Text("⌘Q")
-                        .font(.system(size: 11, weight: .medium, design: .rounded))
-                        .foregroundStyle(.secondary.opacity(0.7))
+                        .font(.system(size: 11, weight: .medium))
+                        .foregroundStyle(.tertiary)
                 }
             }
-            .padding(.horizontal, 6)
-            .padding(.vertical, 5)
+            .padding(.horizontal, 8)
+            .padding(.top, 5)
+            .padding(.bottom, 8)
         }
-        .frame(width: 268)
+        .frame(width: 276)
         .modifier(MenuGlassModifier())
         .onAppear {
             manager.refreshControllers()
@@ -240,9 +248,9 @@ private struct CompactActionRow<Accessory: View>: View {
                 accessory()
             }
             .padding(.horizontal, 8)
-            .padding(.vertical, 4.5)
+            .padding(.vertical, 5.5)
             .background(
-                RoundedRectangle(cornerRadius: 6, style: .continuous)
+                RoundedRectangle(cornerRadius: 8, style: .continuous)
                     .fill(isHovered ? Color.primary.opacity(0.09) : Color.clear)
             )
             .contentShape(Rectangle())

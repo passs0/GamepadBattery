@@ -39,6 +39,10 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
 
         let appMenuItem = NSMenuItem()
         let appMenu = NSMenu()
+        let updateItem = NSMenuItem(title: "Check for Updates…", action: #selector(checkForUpdates), keyEquivalent: "")
+        updateItem.target = self
+        appMenu.addItem(updateItem)
+        appMenu.addItem(.separator())
         appMenu.addItem(withTitle: "Quit Gamepad Battery", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         appMenuItem.submenu = appMenu
         mainMenu.addItem(appMenuItem)
@@ -50,6 +54,10 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
         mainMenu.addItem(windowMenuItem)
 
         NSApp.mainMenu = mainMenu
+    }
+
+    @objc private func checkForUpdates() {
+        UpdateChecker.check(repo: "passs0/GamepadBattery", appName: "Gamepad Battery")
     }
 
     @objc private func handleCloseShortcut(_ sender: AnyObject?) {
