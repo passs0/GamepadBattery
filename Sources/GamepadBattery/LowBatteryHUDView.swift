@@ -132,19 +132,23 @@ struct VisualEffectBlur: NSViewRepresentable {
 
 private struct HUDGlassModifier: ViewModifier {
     func body(content: Content) -> some View {
-        if #available(macOS 26.0, *) {
-            content
-                .glassEffect(.regular, in: Capsule())
-        } else {
-            content
-                .background(
-                    ZStack {
-                        VisualEffectBlur(material: .hudWindow, blendingMode: .withinWindow, cornerRadius: 26)
-                        Capsule()
-                            .strokeBorder(Color.white.opacity(0.18), lineWidth: 0.5)
-                    }
-                )
-                .clipShape(Capsule())
+        Group {
+            if #available(macOS 26.0, *) {
+                content
+                    .glassEffect(.regular, in: Capsule())
+            } else {
+                content
+                    .background(
+                        ZStack {
+                            VisualEffectBlur(material: .hudWindow, blendingMode: .withinWindow, cornerRadius: 26)
+                            Capsule()
+                                .strokeBorder(Color.white.opacity(0.18), lineWidth: 0.5)
+                        }
+                    )
+                    .clipShape(Capsule())
+                    .shadow(color: Color.black.opacity(0.30), radius: 14, x: 0, y: 6)
+            }
         }
+        .padding(20)
     }
 }

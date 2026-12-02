@@ -84,6 +84,8 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private func setupMenuPanel() {
         hostingController = NSHostingController(rootView: MenuView())
+        hostingController.view.wantsLayer = true
+        hostingController.view.layer?.backgroundColor = NSColor.clear.cgColor
         let size = hostingController.view.fittingSize
 
         let panel = MenuPanel(
@@ -97,7 +99,7 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
         panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .transient]
         panel.backgroundColor = .clear
         panel.isOpaque = false
-        panel.hasShadow = true
+        panel.hasShadow = false
         panel.hidesOnDeactivate = false
         panel.contentViewController = hostingController
 
@@ -171,13 +173,15 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
         let buttonScreenRect = buttonWindow.convertToScreen(buttonRectInWindow)
         let screenFrame = buttonWindow.screen?.visibleFrame ?? NSScreen.main?.visibleFrame ?? .zero
 
-        // Leading-aligned with the status item's left edge (standard macOS LTR menu bar behavior),
+        // Leading-aligned with the status item's left edge (accounting for 20pt glass shadow padding),
         // clamped cleanly inside the visible screen bounds.
-        let targetX = max(screenFrame.minX + 8, min(buttonScreenRect.minX, screenFrame.maxX - size.width - 8))
-        let targetY = buttonScreenRect.minY - size.height - 6
+        let glassPad: CGFloat = 20
+        let visibleWidth = size.width - glassPad * 2
+        let clampedVisibleX = max(screenFrame.minX + 8, min(buttonScreenRect.minX, screenFrame.maxX - visibleWidth - 8))
+        let targetX = clampedVisibleX - glassPad
+        let targetY = buttonScreenRect.minY - size.height + glassPad - 6
 
-        menuPanel.setFrame(NSRect(x: targetX, y: targetY, width: size.width, height: size.height), display: true)
-        menuPanel.invalidateShadow()
+        menuPanel.setFrame(NSRect(x: round(targetX), y: round(targetY), width: size.width, height: size.height), display: true)
     }
 
     private func showMenuPanel() {

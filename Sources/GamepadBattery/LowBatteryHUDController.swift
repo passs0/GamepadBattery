@@ -29,9 +29,11 @@ public final class LowBatteryHUDController {
             sound.play()
         }
 
-        // 3. Create or reuse floating HUD panel
-        let pillWidth: CGFloat = 296
-        let pillHeight: CGFloat = 52
+        // 3. Create or reuse floating HUD panel (includes 20pt glass shadow padding on all sides)
+        let glassPad: CGFloat = 20
+        let visibleHeight: CGFloat = 52
+        let pillWidth: CGFloat = 296 + glassPad * 2
+        let pillHeight: CGFloat = visibleHeight + glassPad * 2
 
         let panel: NSPanel
         if let existing = hudPanel {
@@ -48,7 +50,7 @@ public final class LowBatteryHUDController {
             panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
             panel.backgroundColor = .clear
             panel.isOpaque = false
-            panel.hasShadow = true
+            panel.hasShadow = false
             panel.ignoresMouseEvents = false
             self.hudPanel = panel
         }
@@ -64,10 +66,8 @@ public final class LowBatteryHUDController {
         let hostingView = NSHostingView(rootView: hudView)
         hostingView.frame = NSRect(x: 0, y: 0, width: pillWidth, height: pillHeight)
         hostingView.wantsLayer = true
-        hostingView.layer?.cornerRadius = pillHeight / 2.0
-        hostingView.layer?.masksToBounds = true
+        hostingView.layer?.backgroundColor = NSColor.clear.cgColor
         panel.contentView = hostingView
-        panel.invalidateShadow()
 
         // Position panel at top center of main screen (directly below notch/menu bar)
         guard let screen = NSScreen.main else { return }
@@ -77,7 +77,7 @@ public final class LowBatteryHUDController {
         // Top inset accommodates MacBook notch (macOS 12+) or standard menu bar
         let topInset = max(screenFrame.maxY - visibleFrame.maxY, 28)
         let targetX = screenFrame.origin.x + (screenFrame.width - pillWidth) / 2.0
-        let targetY = screenFrame.maxY - topInset - pillHeight - 8
+        let targetY = screenFrame.maxY - topInset - visibleHeight - 8 - glassPad
         let startY = screenFrame.origin.y + screenFrame.height + 15
 
         panel.setFrame(NSRect(x: targetX, y: startY, width: pillWidth, height: pillHeight), display: true)
