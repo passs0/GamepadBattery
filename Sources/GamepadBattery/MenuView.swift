@@ -124,7 +124,6 @@ public struct MenuView: View {
             .padding(.bottom, 8)
         }
         .frame(width: 276)
-        .modifier(MenuGlassModifier())
         .onAppear {
             manager.refreshControllers()
             launchAtLogin = (SMAppService.mainApp.status == .enabled)
@@ -296,28 +295,5 @@ private struct CompactToggleRow: View {
         .onHover { hovering in
             isHovered = hovering
         }
-    }
-}
-
-private struct MenuGlassModifier: ViewModifier {
-    func body(content: Content) -> some View {
-        Group {
-            if #available(macOS 26.0, *) {
-                content
-                    .glassEffect(.regular, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-            } else {
-                content
-                    .background(
-                        ZStack {
-                            VisualEffectBlur(material: .menu, blendingMode: .behindWindow, cornerRadius: 18)
-                            RoundedRectangle(cornerRadius: 18, style: .continuous)
-                                .strokeBorder(Color.white.opacity(0.18), lineWidth: 0.5)
-                        }
-                    )
-                    .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-                    .shadow(color: Color.black.opacity(0.28), radius: 14, x: 0, y: 6)
-            }
-        }
-        .padding(20)
     }
 }
