@@ -83,7 +83,9 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func setupMenuPanel() {
-        hostingController = NSHostingController(rootView: MenuView())
+        hostingController = NSHostingController(rootView: MenuView(onDismiss: { [weak self] in
+            self?.closeMenuPanel()
+        }))
         hostingController.view.wantsLayer = true
         hostingController.view.layer?.backgroundColor = NSColor.clear.cgColor
         let size = hostingController.view.fittingSize

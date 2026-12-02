@@ -5,13 +5,15 @@ public struct MenuView: View {
     @ObservedObject var manager = ControllerManager.shared
     @State private var launchAtLogin: Bool = (SMAppService.mainApp.status == .enabled)
     public var previewControllers: [ControllerDevice]? = nil
+    public var onDismiss: (() -> Void)? = nil
 
     private var activeControllers: [ControllerDevice] {
         previewControllers ?? manager.controllers
     }
 
-    public init(previewControllers: [ControllerDevice]? = nil) {
+    public init(previewControllers: [ControllerDevice]? = nil, onDismiss: (() -> Void)? = nil) {
         self.previewControllers = previewControllers
+        self.onDismiss = onDismiss
     }
 
     public var body: some View {
@@ -97,10 +99,12 @@ public struct MenuView: View {
             // Footer Actions (Unified Control Center rhythm)
             VStack(alignment: .leading, spacing: 2) {
                 CompactActionRow(title: "Game Controller Settings…") {
+                    onDismiss?()
                     openGameControllerSettings()
                 }
 
                 CompactActionRow(title: "Check for Updates…") {
+                    onDismiss?()
                     UpdateChecker.check(repo: "passs0/GamepadBattery", appName: "Gamepad Battery")
                 }
 
