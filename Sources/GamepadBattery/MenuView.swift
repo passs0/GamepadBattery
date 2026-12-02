@@ -29,19 +29,16 @@ public struct MenuView: View {
             InsetDivider()
 
             // Controllers List or Empty State
-            ScrollView(showsIndicators: activeControllers.count > 3) {
-                VStack(alignment: .leading, spacing: 2) {
-                    if activeControllers.isEmpty {
-                        emptyStateView
-                    } else {
-                        ForEach(activeControllers) { controller in
-                            controllerRow(controller)
-                        }
+            Group {
+                if activeControllers.count > 3 {
+                    ScrollView {
+                        controllersListContent
                     }
+                    .frame(maxHeight: 180)
+                } else {
+                    controllersListContent
                 }
-                .padding(.vertical, 6)
             }
-            .frame(maxHeight: 180)
             .padding(.horizontal, 6)
 
             InsetDivider()
@@ -123,11 +120,24 @@ public struct MenuView: View {
             .padding(.top, 5)
             .padding(.bottom, 8)
         }
-        .frame(width: 276)
+        .frame(width: 300)
         .onAppear {
             manager.refreshControllers()
             launchAtLogin = (SMAppService.mainApp.status == .enabled)
         }
+    }
+
+    private var controllersListContent: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            if activeControllers.isEmpty {
+                emptyStateView
+            } else {
+                ForEach(activeControllers) { controller in
+                    controllerRow(controller)
+                }
+            }
+        }
+        .padding(.vertical, 6)
     }
 
     // MARK: - Controller Row
@@ -148,6 +158,7 @@ public struct MenuView: View {
                     .font(.system(size: 13, weight: .medium))
                     .foregroundStyle(.primary)
                     .lineLimit(1)
+                    .minimumScaleFactor(0.88)
 
                 HStack(spacing: 4) {
                     Image(systemName: controller.batterySymbolName)
