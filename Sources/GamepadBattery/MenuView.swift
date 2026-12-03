@@ -66,7 +66,7 @@ public struct MenuView: View {
                         in: 5...35,
                         step: 5
                     )
-                    .controlSize(.small)
+                    .controlSize(.regular)
                     .accessibilityLabel("Low Battery Alert Threshold")
                 }
                 .padding(.horizontal, 8)
