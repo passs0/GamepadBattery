@@ -32,6 +32,7 @@ if [ -d "$DIR/assets/GamepadBattery.icon" ]; then
             --platform macosx \
             --minimum-deployment-target 13.0 \
             --app-icon GamepadBattery \
+            --compress-pngs \
             --enable-on-demand-resources NO \
             --development-region en \
             --target-device mac \

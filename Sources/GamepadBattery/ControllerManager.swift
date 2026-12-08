@@ -69,11 +69,13 @@ public final class ControllerManager: ObservableObject {
     private func updatePollTimer(hasControllers: Bool) {
         if hasControllers {
             guard pollTimer == nil else { return }
-            pollTimer = Timer.scheduledTimer(withTimeInterval: 6.0, repeats: true) { [weak self] _ in
+            let timer = Timer.scheduledTimer(withTimeInterval: 6.0, repeats: true) { [weak self] _ in
                 Task { @MainActor in
                     self?.refreshControllers()
                 }
             }
+            timer.tolerance = 1.0
+            pollTimer = timer
         } else {
             pollTimer?.invalidate()
             pollTimer = nil
