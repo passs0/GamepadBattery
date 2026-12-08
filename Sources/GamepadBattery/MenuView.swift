@@ -20,7 +20,7 @@ public struct MenuView: View {
         VStack(alignment: .leading, spacing: 0) {
             // Header
             Text("Game Controllers")
-                .font(.headline)
+                .font(.body.weight(.semibold))
                 .foregroundStyle(.primary)
                 .padding(.horizontal, 14)
                 .padding(.top, 12)
