@@ -112,7 +112,7 @@ public struct MenuView: View {
                     NSApplication.shared.terminate(nil)
                 } accessory: {
                     Text("⌘Q")
-                        .font(.system(size: 11, weight: .medium))
+                        .font(.subheadline.weight(.medium))
                         .foregroundStyle(.tertiary)
                 }
             }
@@ -149,7 +149,7 @@ public struct MenuView: View {
                     .frame(width: 26, height: 26)
 
                 Image(systemName: controller.brand.iconName)
-                    .font(.system(size: 12, weight: .medium))
+                    .font(.callout.weight(.medium))
                     .foregroundStyle(.primary)
             }
 
