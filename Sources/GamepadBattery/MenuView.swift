@@ -20,7 +20,7 @@ public struct MenuView: View {
         VStack(alignment: .leading, spacing: 0) {
             // Header
             Text("Game Controllers")
-                .font(.system(size: 13, weight: .semibold))
+                .font(.headline)
                 .foregroundStyle(.primary)
                 .padding(.horizontal, 14)
                 .padding(.top, 12)
@@ -48,13 +48,13 @@ public struct MenuView: View {
                 VStack(alignment: .leading, spacing: 4) {
                     HStack {
                         Text("Low Battery Alert")
-                            .font(.system(size: 13))
+                            .font(.body)
                             .foregroundStyle(.primary)
 
                         Spacer()
 
                         Text("\(manager.lowBatteryThreshold)%")
-                            .font(.system(size: 12, weight: .medium).monospacedDigit())
+                            .font(.subheadline.weight(.medium).monospacedDigit())
                             .foregroundStyle(.secondary)
                     }
 
@@ -155,14 +155,14 @@ public struct MenuView: View {
 
             VStack(alignment: .leading, spacing: 1.5) {
                 Text(controller.name)
-                    .font(.system(size: 13, weight: .medium))
+                    .font(.body.weight(.medium))
                     .foregroundStyle(.primary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.88)
 
                 HStack(spacing: 4) {
                     Image(systemName: controller.batterySymbolName)
-                        .font(.system(size: 10.5))
+                        .font(.caption2)
                         .symbolRenderingMode(.hierarchical)
                         .foregroundStyle(
                             controller.isLowBattery ? .red :
@@ -170,7 +170,7 @@ public struct MenuView: View {
                         )
 
                     Text(controller.isCharging ? "Charging" : "Connected")
-                        .font(.system(size: 11.5))
+                        .font(.caption)
                         .foregroundStyle(.secondary)
                 }
             }
@@ -179,7 +179,7 @@ public struct MenuView: View {
 
             if let percent = controller.batteryPercent {
                 Text("\(percent)%")
-                    .font(.system(size: 12.5, weight: .medium).monospacedDigit())
+                    .font(.callout.weight(.medium).monospacedDigit())
                     .foregroundStyle(controller.isLowBattery ? .red : .secondary)
             }
         }
@@ -192,7 +192,7 @@ public struct MenuView: View {
     // MARK: - Empty State
     private var emptyStateView: some View {
         Text("No Controllers Connected")
-            .font(.system(size: 12.5))
+            .font(.callout)
             .foregroundStyle(.secondary)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 8)
@@ -254,7 +254,7 @@ private struct CompactActionRow<Accessory: View>: View {
         Button(action: action) {
             HStack {
                 Text(title)
-                    .font(.system(size: 13))
+                    .font(.body)
                     .foregroundStyle(.primary)
 
                 Spacer()
@@ -285,7 +285,7 @@ private struct CompactToggleRow: View {
     var body: some View {
         HStack {
             Text(title)
-                .font(.system(size: 13))
+                .font(.body)
                 .foregroundStyle(.primary)
 
             Spacer()
@@ -299,7 +299,7 @@ private struct CompactToggleRow: View {
         .padding(.horizontal, 8)
         .padding(.vertical, 3.5)
         .background(
-            RoundedRectangle(cornerRadius: 6, style: .continuous)
+            RoundedRectangle(cornerRadius: 8, style: .continuous)
                 .fill(isHovered ? Color.primary.opacity(0.09) : Color.clear)
         )
         .contentShape(Rectangle())

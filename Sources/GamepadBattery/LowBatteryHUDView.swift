@@ -25,35 +25,37 @@ public struct LowBatteryHUDView: View {
     }
 
     public var body: some View {
-        HStack(spacing: 12) {
-            // Left Device Glyph (Apple built-in 3D gamepad)
-            leadingIconView
-
-            // Middle Description (Apple accessory low-battery typography)
-            VStack(alignment: .leading, spacing: 1.5) {
-                Text("Low Battery")
-                    .font(.system(size: 13, weight: .semibold, design: .default))
-                    .foregroundColor(.primary)
-
-                Text("Plug-in soon to recharge")
-                    .font(.system(size: 11, weight: .regular, design: .default))
-                    .foregroundColor(.secondary)
-            }
-
-            Spacer(minLength: 10)
-
-            // Right Circular Battery Gauge (Circular gauge with red arc & rounded number)
-            circularGaugeView
-        }
-        .padding(.leading, 14)
-        .padding(.trailing, 16)
-        .padding(.vertical, 8)
-        .frame(width: 296, height: 52)
-        .modifier(HUDGlassModifier())
-        .contentShape(Capsule())
-        .onTapGesture {
+        Button {
             onDismiss?()
+        } label: {
+            HStack(spacing: 12) {
+                // Left Device Glyph (Apple built-in 3D gamepad)
+                leadingIconView
+
+                // Middle Description (Apple accessory low-battery typography)
+                VStack(alignment: .leading, spacing: 1.5) {
+                    Text("Low Battery")
+                        .font(.callout.weight(.semibold))
+                        .foregroundColor(.primary)
+
+                    Text("Plug-in soon to recharge")
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                }
+
+                Spacer(minLength: 10)
+
+                // Right Circular Battery Gauge (Circular gauge with red arc & rounded number)
+                circularGaugeView
+            }
+            .padding(.leading, 14)
+            .padding(.trailing, 16)
+            .padding(.vertical, 8)
+            .frame(width: 296, height: 52)
+            .modifier(HUDGlassModifier())
+            .contentShape(Capsule())
         }
+        .buttonStyle(.plain)
     }
 
     @ViewBuilder
