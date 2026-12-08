@@ -117,6 +117,7 @@ struct VisualEffectBlur: NSViewRepresentable {
         view.state = .active
         view.wantsLayer = true
         view.layer?.cornerRadius = cornerRadius
+        view.layer?.cornerCurve = .continuous
         view.layer?.masksToBounds = true
         return view
     }
@@ -126,6 +127,7 @@ struct VisualEffectBlur: NSViewRepresentable {
         nsView.blendingMode = blendingMode
         nsView.wantsLayer = true
         nsView.layer?.cornerRadius = cornerRadius
+        nsView.layer?.cornerCurve = .continuous
         nsView.layer?.masksToBounds = true
     }
 }
