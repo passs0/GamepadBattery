@@ -1,16 +1,23 @@
 {
-  "fill" : "system-light",
+  "features" : [
+    "refractivity"
+  ],
+  "fill" : {
+    "solid" : "extended-srgb:1.00000,0.21961,0.23529,1.00000"
+  },
   "groups" : [
     {
       "layers" : [
         {
           "fill-specializations" : [
             {
-              "value" : "system-dark"
+              "value" : "system-light"
             },
             {
               "appearance" : "dark",
-              "value" : "system-light"
+              "value" : {
+                "solid" : "extended-srgb:1.00000,0.21961,0.23529,1.00000"
+              }
             },
             {
               "appearance" : "tinted",
@@ -21,6 +28,11 @@
           "name" : "4.4 – layer"
         }
       ],
+      "refractivity" : {
+        "depth" : 0.0146875,
+        "enabled" : true,
+        "strength" : 1
+      },
       "shadow" : {
         "kind" : "neutral",
         "opacity" : 0.5
@@ -34,12 +46,17 @@
       "layers" : [
         {
           "fill" : {
-            "solid" : "extended-srgb:0.20392,0.78039,0.34902,1.00000"
+            "solid" : "extended-gray:1.00000,1.00000"
           },
           "image-name" : "3.3 – layer.svg",
           "name" : "3.3 – layer"
         }
       ],
+      "refractivity" : {
+        "depth" : 0,
+        "enabled" : true,
+        "strength" : 1
+      },
       "shadow" : {
         "kind" : "neutral",
         "opacity" : 0.5
@@ -68,6 +85,11 @@
           "name" : "2.2 – layer"
         }
       ],
+      "refractivity" : {
+        "depth" : 0,
+        "enabled" : true,
+        "strength" : 1
+      },
       "shadow" : {
         "kind" : "neutral",
         "opacity" : 0.5
