@@ -7,8 +7,8 @@ cd "$SCRIPT_DIR"
 APP_NAME="Gamepad Battery"
 VERSION="${VERSION:-1.2.1}"
 DMG_NAME="GamepadBattery-v${VERSION}.dmg"
-STAGING_DIR="/tmp/cb_dmg_staging"
-RW_DMG="/tmp/cb_rw.dmg"
+STAGING_DIR="$SCRIPT_DIR/build/dmg_staging"
+RW_DMG="$SCRIPT_DIR/build/cb_rw.dmg"
 
 if [ ! -d "build/$APP_NAME.app" ]; then
     echo "🔨 Building $APP_NAME.app first..."
@@ -25,7 +25,8 @@ ln -s /Applications "$STAGING_DIR/Applications"
 
 if [ -n "${CI:-}" ]; then
     echo "🤖 CI detected: packaging DMG headlessly..."
-    hdiutil create -volname "$APP_NAME" -srcfolder "$STAGING_DIR" -ov -format UDZO "$DMG_NAME"
+    hdiutil create -volname "$APP_NAME" -srcfolder "$STAGING_DIR" -ov -format UDZO "$DMG_NAME" \
+      || diskutil image create from "$STAGING_DIR" --volumeName "$APP_NAME" --format UDZO "$DMG_NAME"
 else
     echo "💿 Creating temporary read-write disk image..."
     hdiutil create -srcfolder "$STAGING_DIR" -volname "$APP_NAME" -fs HFS+ -fsargs "-c c=64,a=16,e=16" -format UDRW "$RW_DMG" -ov
