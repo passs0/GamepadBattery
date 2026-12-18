@@ -24,10 +24,23 @@
 
 ## What it does
 
-- **Menu bar battery status:** Sits quietly in the menu bar (`LSUIElement`) with an optional live percentage readout and hover tooltip.
-- **Broad controller support:** Tracks Sony (DualSense, DualShock 4), Xbox, Nintendo (Switch Pro, Joy-Con), and MFi/HID controllers via `GameController.framework`.
+- **Menu bar battery status:** Sits quietly in the menu bar with an optional live percentage readout and hover tooltip.
+- **Broad controller support:** Tracks PlayStation (DualSense, DualShock 4), Xbox, Nintendo (Switch Pro, Joy-Con), and MFi controllers natively.
 - **Non-activating low-battery HUD:** Shows a floating capsule alert when a controller drops below your threshold (5%–35%) without stealing focus from full-screen games.
-- **Launch at Login:** Uses `SMAppService` and refreshes automatically after sleep/wake.
+- **Launch at Login:** Starts automatically with macOS and refreshes after sleep or wake.
+
+## How it compares
+
+| | Gamepad Battery | macOS System Settings | Controllers Lite |
+| --- | --- | --- | --- |
+| **Menu bar battery icon** | Yes | No | No |
+| **Full-screen low-battery HUD** | Yes | No | No |
+| **DualSense / Xbox / Switch / MFi** | Yes | Yes | Yes |
+| **Free and open source** | MIT | Built in | Paid / closed |
+
+**Where Gamepad Battery falls short:**
+- Battery monitoring only — no button remapping, rumble testing, or firmware tools.
+- Ad-hoc signed, not notarized with a Developer ID yet.
 
 ## Install
 
