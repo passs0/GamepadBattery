@@ -4,8 +4,15 @@ set -e
 DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" >/dev/null 2>&1 && pwd )"
 cd "$DIR"
 
-echo "==> Building Gamepad Battery (release, size-optimized, dead-stripped)..."
-swift build -c release -Xswiftc -Osize -Xlinker -dead_strip
+SDK_VERSION="$(xcrun --sdk macosx --show-sdk-version 2>/dev/null || true)"
+MIN_MACOS_VERSION="$(/usr/libexec/PlistBuddy -c "Print :LSMinimumSystemVersion" "$DIR/Info.plist" 2>/dev/null || echo "13.0")"
+LINKER_ARGS=(-Xlinker -dead_strip)
+if [ -n "$SDK_VERSION" ]; then
+    LINKER_ARGS+=(-Xlinker -platform_version -Xlinker macos -Xlinker "$MIN_MACOS_VERSION" -Xlinker "$SDK_VERSION")
+fi
+
+echo "==> Building Gamepad Battery (release, size-optimized, dead-stripped, SDK ${SDK_VERSION:-default})..."
+swift build -c release -Xswiftc -Osize "${LINKER_ARGS[@]}"
 
 APP_NAME="Gamepad Battery.app"
 APP_DIR="$DIR/build/$APP_NAME"
