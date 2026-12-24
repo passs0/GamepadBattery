@@ -102,7 +102,7 @@ public struct MenuView: View {
 
                 CompactActionRow(title: "Check for Updates…") {
                     onDismiss?()
-                    UpdateChecker.check(repo: "passs0/GamepadBattery", appName: "Gamepad Battery")
+                    UpdateChecker.check(repo: "passs0/gamepad-battery", appName: "Gamepad Battery")
                 }
 
                 InsetDivider()

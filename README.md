@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/passs0/GamepadBattery/releases/latest"><img src="https://img.shields.io/github/v/release/passs0/GamepadBattery?label=Latest%20Release&color=007AFF" alt="Latest Release" /></a>
+  <a href="https://github.com/passs0/gamepad-battery/releases/latest"><img src="https://img.shields.io/github/v/release/passs0/gamepad-battery?label=Latest%20Release&color=007AFF" alt="Latest Release" /></a>
   <img src="https://img.shields.io/badge/macOS-13.0%2B%20%7C%20Apple%20Silicon%20%26%20Intel-black?logo=apple" alt="macOS 13.0+" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="MIT License" /></a>
 </p>
@@ -44,7 +44,7 @@
 
 ## Install
 
-Download **`GamepadBattery-v1.3.0.dmg`** from [Releases](https://github.com/passs0/GamepadBattery/releases/latest) and drag `Gamepad Battery.app` to `/Applications`.
+Download **`GamepadBattery-v1.3.0.dmg`** from [Releases](https://github.com/passs0/gamepad-battery/releases/latest) and drag `Gamepad Battery.app` to `/Applications`.
 
 If Gatekeeper blocks the first launch:
 ```zsh
@@ -53,7 +53,7 @@ xattr -cr "/Applications/Gamepad Battery.app"
 
 Or build from source:
 ```zsh
-git clone https://github.com/passs0/GamepadBattery.git && cd GamepadBattery
+git clone https://github.com/passs0/gamepad-battery.git && cd gamepad-battery
 make install
 ```
 
