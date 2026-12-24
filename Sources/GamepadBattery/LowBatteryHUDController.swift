@@ -1,3 +1,4 @@
+import GamepadBatteryCore
 import AppKit
 import SwiftUI
 import UserNotifications

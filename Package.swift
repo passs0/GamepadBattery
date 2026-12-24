@@ -13,9 +13,19 @@ let package = Package(
         ),
     ],
     targets: [
+        .target(
+            name: "GamepadBatteryCore",
+            path: "Sources/GamepadBatteryCore"
+        ),
         .executableTarget(
             name: "GamepadBattery",
+            dependencies: ["GamepadBatteryCore"],
             path: "Sources/GamepadBattery"
+        ),
+        .testTarget(
+            name: "GamepadBatteryCoreTests",
+            dependencies: ["GamepadBatteryCore"],
+            path: "Tests/GamepadBatteryCoreTests"
         ),
     ]
 )

@@ -1,3 +1,4 @@
+import GamepadBatteryCore
 import SwiftUI
 import ServiceManagement
 

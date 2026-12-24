@@ -1,3 +1,4 @@
+import GamepadBatteryCore
 import Foundation
 import GameController
 import SwiftUI

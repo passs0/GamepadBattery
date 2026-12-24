@@ -86,6 +86,24 @@ public struct ControllerDevice: Identifiable, Equatable {
     public let batteryState: GCDeviceBattery.State
     public let isAttachedToDevice: Bool
 
+    public init(
+        id: String,
+        name: String,
+        category: String,
+        brand: ControllerBrand,
+        batteryLevel: Float?,
+        batteryState: GCDeviceBattery.State,
+        isAttachedToDevice: Bool
+    ) {
+        self.id = id
+        self.name = name
+        self.category = category
+        self.brand = brand
+        self.batteryLevel = batteryLevel
+        self.batteryState = batteryState
+        self.isAttachedToDevice = isAttachedToDevice
+    }
+
     public var batteryPercent: Int? {
         guard let level = batteryLevel else { return nil }
         return Int(round(level * 100))
