@@ -10,7 +10,7 @@
 
 <p align="center">
   <a href="https://github.com/passs0/gamepad-battery/releases/latest"><img src="https://img.shields.io/github/v/release/passs0/gamepad-battery?label=Latest%20Release&color=007AFF" alt="Latest Release" /></a>
-  <img src="https://img.shields.io/badge/macOS-13.0%2B%20%7C%20Apple%20Silicon%20%26%20Intel-black?logo=apple" alt="macOS 13.0+" />
+  <img src="https://img.shields.io/badge/macOS-13.0%2B%20%7C%20Apple%20Silicon-black?logo=apple" alt="macOS 13.0+" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="MIT License" /></a>
 </p>
 
@@ -24,11 +24,11 @@
 
 ## What it does
 
-- **Menu bar battery status:** Sits quietly in the menu bar with an optional live percentage readout and hover tooltip.
+- **Menu bar battery status:** Sits quietly in the menu bar with an optional live percentage readout.
 - **Broad controller support:** Tracks PlayStation (DualSense, DualShock 4), Xbox, Nintendo (Switch Pro, Joy-Con), and MFi controllers natively.
-- **Non-activating battery HUD:** Shows a floating capsule alert for low battery (5%–35%) and full charge (100%) without stealing focus from full-screen games.
-- **Drain estimate:** Shows remaining battery time once enough discharging data is observed.
-- **Launch at Login:** Starts automatically with macOS and refreshes after sleep or wake.
+- **Non-activating battery HUD:** Shows a floating capsule alert, sound, and system notification for low battery (5%–35%) and full charge (100%) without stealing focus from full-screen games.
+- **Battery drain estimate:** Shows remaining battery time in the popout once enough discharging data is observed.
+- **System integration & updates:** Supports **Open at Login**, sleep/wake refresh, one-click **Game Controller Settings…**, and in-app **Check for Updates…**.
 
 ## How it compares
 
