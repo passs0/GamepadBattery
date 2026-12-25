@@ -19,16 +19,24 @@ public final class ControllerManager: ObservableObject {
             UserDefaults.standard.set(showPercentageInMenuBar, forKey: "showPercentageInMenuBar")
         }
     }
+    @Published public var notifyWhenFull: Bool {
+        didSet {
+            UserDefaults.standard.set(notifyWhenFull, forKey: "notifyWhenFull")
+        }
+    }
 
     private var pollTimer: Timer?
     private var connectObserver: NSObjectProtocol?
     private var disconnectObserver: NSObjectProtocol?
     private var alertedControllerIDs: Set<String> = []
+    private let drainEstimator = BatteryDrainEstimator()
+    private let fullChargeTracker = FullChargeTracker()
 
     private init() {
         let savedThreshold = UserDefaults.standard.integer(forKey: "lowBatteryThreshold")
         self.lowBatteryThreshold = savedThreshold > 0 ? savedThreshold : 20
         self.showPercentageInMenuBar = UserDefaults.standard.bool(forKey: "showPercentageInMenuBar")
+        self.notifyWhenFull = UserDefaults.standard.object(forKey: "notifyWhenFull") as? Bool ?? true
 
         setupObservers()
         startDiscovery()
@@ -87,18 +95,27 @@ public final class ControllerManager: ObservableObject {
         GCController.startWirelessControllerDiscovery()
     }
 
+    public func handleSystemWake() {
+        drainEstimator.resetAll()
+        refreshControllers()
+        startDiscovery()
+    }
+
     public func refreshControllers() {
         let gcList = GCController.controllers()
         var updated: [ControllerDevice] = []
+        var activeIDs: Set<String> = []
 
         for (index, c) in gcList.enumerated() {
             let name = c.vendorName ?? "Wireless Game Controller"
             let category = c.productCategory
             let brand = ControllerDevice.detectBrand(name: name, category: category)
             let id = "\(name)_\(index)"
+            activeIDs.insert(id)
 
             let level = c.battery?.batteryLevel
             let state = c.battery?.batteryState ?? .unknown
+            let estimatedRemaining = drainEstimator.recordSample(id: id, level: level, state: state)
 
             let device = ControllerDevice(
                 id: id,
@@ -107,13 +124,17 @@ public final class ControllerManager: ObservableObject {
                 brand: brand,
                 batteryLevel: level,
                 batteryState: state,
-                isAttachedToDevice: c.isAttachedToDevice
+                isAttachedToDevice: c.isAttachedToDevice,
+                estimatedRemainingTime: estimatedRemaining
             )
             updated.append(device)
 
-            // Check for low battery alert
             checkLowBattery(for: device)
+            checkFullCharge(for: device)
         }
+
+        drainEstimator.prune(keeping: activeIDs)
+        fullChargeTracker.prune(keeping: activeIDs)
 
         if updated != self.controllers {
             self.controllers = updated
@@ -124,8 +145,8 @@ public final class ControllerManager: ObservableObject {
     private func checkLowBattery(for device: ControllerDevice) {
         guard let percent = device.batteryPercent else { return }
 
-        // If charging or above threshold, clear alerted flag
-        if device.isCharging || percent > lowBatteryThreshold {
+        // If charging, full, or above threshold, clear alerted flag
+        if device.isCharging || device.isFull || percent > lowBatteryThreshold {
             alertedControllerIDs.remove(device.id)
             return
         }
@@ -135,7 +156,22 @@ public final class ControllerManager: ObservableObject {
             alertedControllerIDs.insert(device.id)
             LowBatteryHUDController.shared.show(
                 controllerName: device.name,
-                batteryPercent: percent,
+                alertType: .lowBattery(percent: percent),
+                brand: device.brand
+            )
+        }
+    }
+
+    private func checkFullCharge(for device: ControllerDevice) {
+        let transitionedToFull = fullChargeTracker.update(
+            id: device.id,
+            batteryPercent: device.batteryPercent,
+            batteryState: device.batteryState
+        )
+        if transitionedToFull && notifyWhenFull {
+            LowBatteryHUDController.shared.show(
+                controllerName: device.name,
+                alertType: .fullCharge,
                 brand: device.brand
             )
         }
@@ -154,6 +190,9 @@ public final class ControllerManager: ObservableObject {
         }
         let list = controllers.map { dev in
             if let p = dev.batteryPercent {
+                if let est = dev.estimatedRemainingTime {
+                    return "\(dev.name): \(p)% (\(est))"
+                }
                 return "\(dev.name): \(p)%"
             } else {
                 return dev.name

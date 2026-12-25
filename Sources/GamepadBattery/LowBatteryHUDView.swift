@@ -4,7 +4,7 @@ import AppKit
 
 public struct LowBatteryHUDView: View {
     public let controllerName: String
-    public let batteryPercent: Int
+    public let alertType: BatteryAlertType
     public let brand: ControllerBrand
     public var onDismiss: (() -> Void)? = nil
 
@@ -18,11 +18,51 @@ public struct LowBatteryHUDView: View {
         Self.cachedSystemControllerImage
     }
 
-    public init(controllerName: String, batteryPercent: Int, brand: ControllerBrand, onDismiss: (() -> Void)? = nil) {
+    public init(controllerName: String, alertType: BatteryAlertType, brand: ControllerBrand, onDismiss: (() -> Void)? = nil) {
         self.controllerName = controllerName
-        self.batteryPercent = batteryPercent
+        self.alertType = alertType
         self.brand = brand
         self.onDismiss = onDismiss
+    }
+
+    public init(controllerName: String, batteryPercent: Int, brand: ControllerBrand, onDismiss: (() -> Void)? = nil) {
+        self.init(controllerName: controllerName, alertType: .lowBattery(percent: batteryPercent), brand: brand, onDismiss: onDismiss)
+    }
+
+    private var titleText: String {
+        switch alertType {
+        case .lowBattery:
+            return "Low Battery"
+        case .fullCharge:
+            return "Battery Full"
+        }
+    }
+
+    private var subtitleText: String {
+        switch alertType {
+        case .lowBattery:
+            return "Plug-in soon to recharge"
+        case .fullCharge:
+            return "100% • Ready to unplug"
+        }
+    }
+
+    private var gaugePercent: Int {
+        switch alertType {
+        case .lowBattery(let percent):
+            return percent
+        case .fullCharge:
+            return 100
+        }
+    }
+
+    private var gaugeColor: Color {
+        switch alertType {
+        case .lowBattery:
+            return .red
+        case .fullCharge:
+            return .green
+        }
     }
 
     public var body: some View {
@@ -33,13 +73,13 @@ public struct LowBatteryHUDView: View {
                 // Left Device Glyph (Apple built-in 3D gamepad)
                 leadingIconView
 
-                // Middle Description (Apple accessory low-battery typography)
+                // Middle Description (Apple accessory battery typography)
                 VStack(alignment: .leading, spacing: 1.5) {
-                    Text("Low Battery")
+                    Text(titleText)
                         .font(.callout.weight(.semibold))
                         .foregroundColor(.primary)
 
-                    Text("Plug-in soon to recharge")
+                    Text(subtitleText)
                         .font(.caption)
                         .foregroundColor(.secondary)
                 }
@@ -80,7 +120,7 @@ public struct LowBatteryHUDView: View {
     }
 
     private var circularGaugeView: some View {
-        let fraction = CGFloat(max(0.01, min(1.0, Double(batteryPercent) / 100.0)))
+        let fraction = CGFloat(max(0.01, min(1.0, Double(gaugePercent) / 100.0)))
 
         return ZStack {
             // Circular background track ring
@@ -88,18 +128,18 @@ public struct LowBatteryHUDView: View {
                 .stroke(Color.primary.opacity(0.16), lineWidth: 2.2)
                 .frame(width: 26, height: 26)
 
-            // Red remaining battery arc (Starts from 12 o'clock, sweeps clockwise)
+            // Remaining battery arc (Starts from 12 o'clock, sweeps clockwise)
             Circle()
                 .trim(from: 0, to: fraction)
                 .stroke(
-                    Color.red,
+                    gaugeColor,
                     style: StrokeStyle(lineWidth: 2.2, lineCap: .round)
                 )
                 .rotationEffect(.degrees(-90))
                 .frame(width: 26, height: 26)
 
             // Centered battery percentage integer in SF Pro Rounded
-            Text("\(batteryPercent)")
+            Text("\(gaugePercent)")
                 .font(.system(size: 10.5, weight: .semibold, design: .rounded))
                 .foregroundColor(.primary)
                 .monospacedDigit()

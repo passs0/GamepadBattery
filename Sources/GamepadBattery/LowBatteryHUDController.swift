@@ -19,16 +19,25 @@ public final class LowBatteryHUDController {
     }
 
     public func show(controllerName: String, batteryPercent: Int, brand: ControllerBrand) {
+        show(controllerName: controllerName, alertType: .lowBattery(percent: batteryPercent), brand: brand)
+    }
+
+    public func show(controllerName: String, alertType: BatteryAlertType, brand: ControllerBrand) {
         // Cancel existing dismiss timer
         dismissWorkItem?.cancel()
 
         // 1. Post native UNUserNotification for system Notification Center history
-        postSystemNotification(name: controllerName, percent: batteryPercent)
+        postSystemNotification(name: controllerName, alertType: alertType)
 
         // 2. Play macOS standard alert sound
-        if let sound = NSSound(named: "Sosumi") ?? NSSound(named: "Basso") {
-            sound.play()
+        let sound: NSSound?
+        switch alertType {
+        case .lowBattery:
+            sound = NSSound(named: "Sosumi") ?? NSSound(named: "Basso")
+        case .fullCharge:
+            sound = NSSound(named: "Glass") ?? NSSound(named: "Ping")
         }
+        sound?.play()
 
         // 3. Create or reuse floating HUD panel (includes 20pt glass shadow padding on all sides)
         let glassPad: CGFloat = 20
@@ -58,7 +67,7 @@ public final class LowBatteryHUDController {
 
         let hudView = LowBatteryHUDView(
             controllerName: controllerName,
-            batteryPercent: batteryPercent,
+            alertType: alertType,
             brand: brand
         ) { [weak self] in
             self?.dismiss()
@@ -129,15 +138,25 @@ public final class LowBatteryHUDController {
         })
     }
 
-    private func postSystemNotification(name: String, percent: Int) {
+    private func postSystemNotification(name: String, alertType: BatteryAlertType) {
         let content = UNMutableNotificationContent()
-        content.title = "Low Battery"
-        content.subtitle = "\(name) (\(percent)%)"
-        content.body = "Plug-in soon to recharge"
+        let identifierPrefix: String
+        switch alertType {
+        case .lowBattery(let percent):
+            content.title = "Low Battery"
+            content.subtitle = "\(name) (\(percent)%)"
+            content.body = "Plug-in soon to recharge"
+            identifierPrefix = "low_battery"
+        case .fullCharge:
+            content.title = "Battery Full"
+            content.subtitle = "\(name) (100%)"
+            content.body = "Fully charged and ready to unplug"
+            identifierPrefix = "full_charge"
+        }
         content.sound = .default
 
         let request = UNNotificationRequest(
-            identifier: "low_battery_\(name)_\(Date().timeIntervalSince1970)",
+            identifier: "\(identifierPrefix)_\(name)_\(Date().timeIntervalSince1970)",
             content: content,
             trigger: nil
         )

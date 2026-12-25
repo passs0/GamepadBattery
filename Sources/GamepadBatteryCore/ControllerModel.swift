@@ -77,6 +77,11 @@ public enum ControllerBrand: String, CaseIterable, Identifiable {
     }
 }
 
+public enum BatteryAlertType: Equatable {
+    case lowBattery(percent: Int)
+    case fullCharge
+}
+
 public struct ControllerDevice: Identifiable, Equatable {
     public let id: String
     public let name: String
@@ -85,6 +90,7 @@ public struct ControllerDevice: Identifiable, Equatable {
     public let batteryLevel: Float? // 0.0 ... 1.0, nil if not reported
     public let batteryState: GCDeviceBattery.State
     public let isAttachedToDevice: Bool
+    public let estimatedRemainingTime: String?
 
     public init(
         id: String,
@@ -93,7 +99,8 @@ public struct ControllerDevice: Identifiable, Equatable {
         brand: ControllerBrand,
         batteryLevel: Float?,
         batteryState: GCDeviceBattery.State,
-        isAttachedToDevice: Bool
+        isAttachedToDevice: Bool,
+        estimatedRemainingTime: String? = nil
     ) {
         self.id = id
         self.name = name
@@ -102,6 +109,7 @@ public struct ControllerDevice: Identifiable, Equatable {
         self.batteryLevel = batteryLevel
         self.batteryState = batteryState
         self.isAttachedToDevice = isAttachedToDevice
+        self.estimatedRemainingTime = estimatedRemainingTime
     }
 
     public var batteryPercent: Int? {
@@ -121,7 +129,7 @@ public struct ControllerDevice: Identifiable, Equatable {
         guard let percent = batteryPercent else { return false }
         let saved = UserDefaults.standard.integer(forKey: "lowBatteryThreshold")
         let threshold = saved > 0 ? saved : 20
-        return percent <= threshold && batteryState != .charging
+        return percent <= threshold && batteryState != .charging && batteryState != .full
     }
 
     public var batterySymbolName: String {
@@ -153,6 +161,8 @@ public struct ControllerDevice: Identifiable, Equatable {
             return "Connected - Battery \(percent)% (Charging)"
         } else if isFull {
             return "Connected - Battery 100% (Full)"
+        } else if let estimatedRemainingTime {
+            return "Connected - Battery \(percent)% (\(estimatedRemainingTime))"
         } else {
             return "Connected - Battery \(percent)%"
         }

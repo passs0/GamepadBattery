@@ -74,6 +74,11 @@ public struct MenuView: View {
                 .padding(.vertical, 5)
 
                 CompactToggleRow(
+                    title: "Full Charge Alert",
+                    isOn: $manager.notifyWhenFull
+                )
+
+                CompactToggleRow(
                     title: "Show Percentage",
                     isOn: $manager.showPercentageInMenuBar
                 )
@@ -167,12 +172,13 @@ public struct MenuView: View {
                         .symbolRenderingMode(.hierarchical)
                         .foregroundStyle(
                             controller.isLowBattery ? .red :
-                            (controller.isCharging ? .green : .secondary)
+                            (controller.isCharging || controller.isFull ? .green : .secondary)
                         )
 
-                    Text(controller.isCharging ? "Charging" : "Connected")
+                    Text(statusLabel(for: controller))
                         .font(.caption)
                         .foregroundStyle(.secondary)
+                        .lineLimit(1)
                 }
             }
 
@@ -188,6 +194,18 @@ public struct MenuView: View {
         .padding(.vertical, 4)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
+    }
+
+    private func statusLabel(for controller: ControllerDevice) -> String {
+        if controller.isCharging {
+            return "Charging"
+        } else if controller.isFull {
+            return "Full"
+        } else if let estimate = controller.estimatedRemainingTime {
+            return "Connected · \(estimate)"
+        } else {
+            return "Connected"
+        }
     }
 
     // MARK: - Empty State

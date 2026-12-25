@@ -26,7 +26,8 @@
 
 - **Menu bar battery status:** Sits quietly in the menu bar with an optional live percentage readout and hover tooltip.
 - **Broad controller support:** Tracks PlayStation (DualSense, DualShock 4), Xbox, Nintendo (Switch Pro, Joy-Con), and MFi controllers natively.
-- **Non-activating low-battery HUD:** Shows a floating capsule alert when a controller drops below your threshold (5%–35%) without stealing focus from full-screen games.
+- **Non-activating battery HUD:** Shows a floating capsule alert for low battery (5%–35%) and full charge (100%) without stealing focus from full-screen games.
+- **Drain estimate:** Shows remaining battery time once enough discharging data is observed.
 - **Launch at Login:** Starts automatically with macOS and refreshes after sleep or wake.
 
 ## How it compares
@@ -44,7 +45,7 @@
 
 ## Install
 
-Download **`gamepad-battery-v1.3.0.dmg`** from [Releases](https://github.com/passs0/gamepad-battery/releases/latest) and drag `Gamepad Battery.app` to `/Applications`.
+Download **`gamepad-battery-v1.4.0.dmg`** from [Releases](https://github.com/passs0/gamepad-battery/releases/latest) and drag `Gamepad Battery.app` to `/Applications`.
 
 If Gatekeeper blocks the first launch:
 ```zsh

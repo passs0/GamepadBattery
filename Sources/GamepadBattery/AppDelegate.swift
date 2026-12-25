@@ -35,8 +35,7 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
             queue: .main
         ) { _ in
             Task { @MainActor in
-                ControllerManager.shared.refreshControllers()
-                ControllerManager.shared.startDiscovery()
+                ControllerManager.shared.handleSystemWake()
             }
         }
     }

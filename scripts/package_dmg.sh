@@ -5,7 +5,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$SCRIPT_DIR"
 
 APP_NAME="Gamepad Battery"
-DEFAULT_VER=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$SCRIPT_DIR/Info.plist" 2>/dev/null || echo "1.3.0")
+DEFAULT_VER=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$SCRIPT_DIR/Info.plist" 2>/dev/null || echo "1.4.0")
 VERSION="${VERSION:-$DEFAULT_VER}"
 DMG_NAME="gamepad-battery-v${VERSION}.dmg"
 STAGING_DIR="$SCRIPT_DIR/build/dmg_staging"
