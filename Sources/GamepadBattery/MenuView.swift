@@ -24,7 +24,7 @@ public struct MenuView: View {
                 .font(.body.weight(.semibold))
                 .foregroundStyle(.primary)
                 .padding(.horizontal, 14)
-                .padding(.top, 12)
+                .padding(.top, 5)
                 .padding(.bottom, 8)
 
             InsetDivider()
@@ -95,36 +95,8 @@ public struct MenuView: View {
                 )
             }
             .padding(.horizontal, 6)
-            .padding(.vertical, 5)
-
-            InsetDivider()
-
-            // Footer Actions (Unified Control Center rhythm)
-            VStack(alignment: .leading, spacing: 2) {
-                CompactActionRow(title: "Game Controller Settings…") {
-                    onDismiss?()
-                    openGameControllerSettings()
-                }
-
-                CompactActionRow(title: "Check for Updates…") {
-                    onDismiss?()
-                    UpdateChecker.check(repo: "passs0/gamepad-battery", appName: "Gamepad Battery")
-                }
-
-                InsetDivider()
-                    .padding(.vertical, 3)
-
-                CompactActionRow(title: "Quit Gamepad Battery") {
-                    NSApplication.shared.terminate(nil)
-                } accessory: {
-                    Text("⌘Q")
-                        .font(.subheadline.weight(.medium))
-                        .foregroundStyle(.tertiary)
-                }
-            }
-            .padding(.horizontal, 8)
             .padding(.top, 5)
-            .padding(.bottom, 8)
+            .padding(.bottom, 2)
         }
         .frame(width: 300)
         .onAppear {
@@ -218,16 +190,6 @@ public struct MenuView: View {
             .padding(.vertical, 4)
     }
 
-    private func openGameControllerSettings() {
-        let extensionID =
-            Bundle(path: "/System/Library/ExtensionKit/Extensions/GameControllerMacSettings.appex")?.bundleIdentifier
-            ?? "com.apple.Game-Controllers-Settings.extension"
-
-        if let url = URL(string: "x-apple.systempreferences:\(extensionID)") {
-            NSWorkspace.shared.open(url)
-        }
-    }
-
     private func setLaunchAtLogin(enabled: Bool) {
         do {
             if enabled {
@@ -249,49 +211,6 @@ private struct InsetDivider: View {
             .fill(Color.primary.opacity(0.12))
             .frame(height: 0.5)
             .padding(.horizontal, 14)
-    }
-}
-
-private struct CompactActionRow<Accessory: View>: View {
-    let title: String
-    let action: () -> Void
-    let accessory: () -> Accessory
-
-    @State private var isHovered = false
-
-    init(
-        title: String,
-        action: @escaping () -> Void,
-        @ViewBuilder accessory: @escaping () -> Accessory = { EmptyView() }
-    ) {
-        self.title = title
-        self.action = action
-        self.accessory = accessory
-    }
-
-    var body: some View {
-        Button(action: action) {
-            HStack {
-                Text(title)
-                    .font(.body)
-                    .foregroundStyle(.primary)
-
-                Spacer()
-
-                accessory()
-            }
-            .padding(.horizontal, 8)
-            .padding(.vertical, 5.5)
-            .background(
-                RoundedRectangle(cornerRadius: 8, style: .continuous)
-                    .fill(isHovered ? Color.primary.opacity(0.09) : Color.clear)
-            )
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .onHover { hovering in
-            isHovered = hovering
-        }
     }
 }
 
